@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Archivístico — Memoria y Archivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE4CB;
+    --paper-2:#E4D8B8;
+    --card:#F6F0DE;
+    --ink:#22283A;
+    --ink-soft:#565B6E;
+    --kraft:#A9743D;
+    --kraft-dark:#7C5326;
+    --seal:#9C3B2E;
+    --seal-soft:#F1DAD3;
+    --green:#3F6B4A;
+    --green-soft:#DCE7DA;
+    --amber:#A97A1E;
+    --amber-soft:#EFE0BE;
+    --line: rgba(34,40,58,0.16);
+    --line-strong: rgba(34,40,58,0.32);
+    --shadow: 0 10px 30px rgba(34,40,58,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(169,116,61,0.10), transparent 60%),
+      radial-gradient(1200px 700px at 110% 10%, rgba(156,59,46,0.07), transparent 55%),
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .paper-texture{
+    position:fixed; inset:0; pointer-events:none; opacity:0.5; mix-blend-mode:multiply;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(34,40,58,0.02) 0px, rgba(34,40,58,0.02) 1px, transparent 1px, transparent 3px);
+  }
+  h1,h2,h3,h4{ font-family:'Spectral', Georgia, serif; font-weight:600; letter-spacing:0.2px; margin:0; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  .wrap{ max-width:920px; margin:0 auto; padding:32px 20px 90px; position:relative; z-index:1;}
+  a{color:var(--kraft-dark);}
+
+  /* ---------- Header / masthead ---------- */
+  .masthead{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+    border-bottom:3px double var(--line-strong);
+    padding-bottom:16px; margin-bottom:28px;
+  }
+  .masthead .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:2.5px; text-transform:uppercase;
+    color:var(--kraft-dark); margin-bottom:6px; display:block;
+  }
+  .masthead h1{ font-size:30px; color:var(--ink); }
+  .masthead .proj{ font-size:13px; color:var(--ink-soft); margin-top:6px; max-width:520px;}
+  .file-code{
+    text-align:right; font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);
+    border:1px solid var(--line-strong); border-radius:3px; padding:8px 12px; background:var(--card);
+    white-space:nowrap;
+  }
+  .file-code b{display:block; color:var(--ink); font-size:13px;}
+
+  /* ---------- Intro / hero ---------- */
+  .hero-card{
+    background:var(--card); border:1px solid var(--line); border-radius:6px;
+    box-shadow:var(--shadow); padding:34px 34px 30px; position:relative; overflow:hidden;
+  }
+  .hero-card::before{
+    content:""; position:absolute; top:18px; right:18px; width:96px; height:96px;
+    border:3px solid var(--seal); border-radius:50%; opacity:0.14; transform:rotate(-12deg);
+  }
+  .hero-card p{ color:var(--ink-soft); font-size:15.5px; max-width:56ch;}
+  .stat-row{ display:flex; gap:28px; margin:22px 0 26px; flex-wrap:wrap;}
+  .stat{ min-width:110px;}
+  .stat .n{ font-family:'Spectral',serif; font-size:28px; font-weight:700; color:var(--kraft-dark);}
+  .stat .l{ font-size:11.5px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft);}
+  .tool-list{ list-style:none; margin:0 0 26px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px;}
+  .tool-list li{
+    border:1px solid var(--line); border-left:4px solid var(--kraft); border-radius:4px;
+    padding:10px 12px; background:rgba(255,255,255,0.35); font-size:13.5px;
+  }
+  .tool-list li b{ display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--kraft-dark); letter-spacing:1px;}
+  .btn{
+    appearance:none; border:none; cursor:pointer; font-family:'IBM Plex Sans',sans-serif; font-weight:600;
+    font-size:14.5px; padding:13px 26px; border-radius:3px; letter-spacing:0.2px;
+    transition:transform .12s ease, box-shadow .12s ease, background .15s ease;
+  }
+  .btn-primary{ background:var(--ink); color:var(--paper);}
+  .btn-primary:hover{ background:var(--kraft-dark); transform:translateY(-1px); box-shadow:0 6px 16px rgba(34,40,58,0.25);}
+  .btn-ghost{ background:transparent; border:1.5px solid var(--line-strong); color:var(--ink);}
+  .btn-ghost:hover{ border-color:var(--ink); background:rgba(34,40,58,0.05);}
+  .btn-small{ padding:8px 14px; font-size:13px;}
+  .btn-danger{ background:transparent; color:var(--seal); border:1.5px solid var(--seal-soft);}
+  .btn-danger:hover{ background:var(--seal-soft);}
+
+  /* ---------- Folder tab stepper ---------- */
+  .stepper{ display:flex; gap:6px; margin-bottom:0; overflow-x:auto; padding-bottom:0;}
+  .step-tab{
+    flex:1; min-width:118px; text-align:left; cursor:pointer; user-select:none;
+    background:var(--paper-2); border:1px solid var(--line-strong); border-bottom:none;
+    border-radius:8px 8px 0 0; padding:10px 14px 12px; position:relative; top:1px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  .step-tab:hover{ background:#DED0AC; }
+  .step-tab .tnum{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:1.5px; color:var(--ink-soft);}
+  .step-tab .ttitle{ font-family:'Spectral',serif; font-weight:600; font-size:13.5px; margin-top:2px; color:var(--ink);}
+  .step-tab .tprog{ font-size:10.5px; color:var(--ink-soft); margin-top:4px;}
+  .step-tab.active{ background:var(--card); border-color:var(--line-strong); z-index:2; box-shadow:0 -3px 10px rgba(34,40,58,0.08);}
+  .step-tab.active .tnum{ color:var(--seal);}
+  .step-tab.done .tnum::after{ content:" ✓"; color:var(--green);}
+  .step-tab.summary-tab{ background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .step-tab.summary-tab .ttitle,.step-tab.summary-tab .tnum,.step-tab.summary-tab .tprog{ color:var(--paper);}
+  .step-tab.summary-tab.active{ background:var(--kraft-dark);}
+
+  .panel{
+    background:var(--card); border:1px solid var(--line-strong); border-radius:0 0 6px 6px;
+    box-shadow:var(--shadow); padding:30px 30px 26px;
+  }
+  .panel-head{ border-bottom:1px dashed var(--line-strong); padding-bottom:16px; margin-bottom:22px;}
+  .panel-head .k{ font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:2px; color:var(--kraft-dark); text-transform:uppercase;}
+  .panel-head h2{ font-size:23px; margin-top:4px;}
+  .panel-head p{ color:var(--ink-soft); font-size:14px; margin-top:6px; max-width:60ch;}
+
+  .field-block{ margin-bottom:24px; }
+  .field-block .q{ font-size:14.5px; font-weight:600; margin-bottom:8px; color:var(--ink);}
+  .field-block .hint{ font-size:12.5px; color:var(--ink-soft); margin:-4px 0 8px;}
+  .subheading{
+    font-family:'Spectral',serif; font-size:16px; font-weight:700; color:var(--kraft-dark);
+    margin:30px 0 4px; padding-top:14px; border-top:1px solid var(--line);
+  }
+  .subheading:first-child{ border-top:none; padding-top:0; margin-top:0;}
+
+  textarea, input[type="text"], input[type="date"], input[type="number"]{
+    width:100%; font-family:'IBM Plex Sans',sans-serif; font-size:14px; color:var(--ink);
+    background:#fffdf7; border:1px solid var(--line-strong); border-radius:4px; padding:10px 12px;
+    resize:vertical; transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  textarea{ min-height:74px; }
+  textarea:focus, input:focus{ outline:none; border-color:var(--kraft); box-shadow:0 0 0 3px rgba(169,116,61,0.15);}
+
+  .stamp-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .stamp{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12.5px; letter-spacing:1px;
+    text-transform:uppercase; padding:9px 16px; border-radius:3px; cursor:pointer;
+    border:2px solid var(--line-strong); background:transparent; color:var(--ink-soft);
+    transition:all .12s ease;
+  }
+  .stamp:hover{ border-color:var(--ink);}
+  .stamp.sel-yes{ border-color:var(--green); color:var(--green); background:var(--green-soft); transform:rotate(-1deg);}
+  .stamp.sel-no{ border-color:var(--seal); color:var(--seal); background:var(--seal-soft); transform:rotate(1deg);}
+  .stamp.sel-partial{ border-color:var(--amber); color:var(--amber); background:var(--amber-soft); transform:rotate(-1deg);}
+
+  .compliance-item{ border:1px solid var(--line); border-radius:5px; padding:16px 16px 14px; margin-bottom:14px; background:rgba(255,255,255,0.32);}
+  .compliance-item .idx{ font-family:'IBM Plex Mono',monospace; color:var(--kraft-dark); font-size:12px; margin-right:6px;}
+  .grid-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;}
+  @media (max-width:640px){ .grid-2{ grid-template-columns:1fr; } }
+  .grid-2 label, .field-block label{ display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:0.6px; color:var(--ink-soft); margin-bottom:4px;}
+
+  .header-fields{ display:grid; grid-template-columns:1fr 1fr 160px; gap:12px; margin-bottom:26px;}
+  @media (max-width:640px){ .header-fields{ grid-template-columns:1fr; } }
+
+  .checklist-opts{ display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-bottom:10px;}
+  @media (max-width:600px){ .checklist-opts{ grid-template-columns:1fr; } }
+  .chk-opt{ display:flex; align-items:center; gap:8px; font-size:13.5px; cursor:pointer;}
+  .chk-opt input{ width:16px; height:16px; accent-color:var(--kraft-dark);}
+
+  .scale-row{ display:flex; gap:8px; margin-bottom:6px;}
+  .scale-btn{
+    flex:1; text-align:center; padding:12px 4px; border:1.5px solid var(--line-strong); border-radius:4px;
+    cursor:pointer; font-family:'IBM Plex Mono',monospace; font-weight:600; background:transparent; color:var(--ink-soft);
+  }
+  .scale-btn.on{ background:var(--kraft); border-color:var(--kraft-dark); color:#fff;}
+  .scale-labels{ display:flex; justify-content:space-between; font-size:10.5px; color:var(--ink-soft); margin-bottom:14px;}
+
+  .nav-row{ display:flex; justify-content:space-between; align-items:center; margin-top:28px; padding-top:18px; border-top:1px dashed var(--line-strong);}
+  .save-note{ font-size:11.5px; color:var(--ink-soft); display:flex; align-items:center; gap:6px;}
+  .save-dot{ width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block;}
+
+  /* ---------- Summary ---------- */
+  .score-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:26px;}
+  .score-card{ border:1px solid var(--line-strong); border-radius:6px; padding:16px; background:rgba(255,255,255,0.35);}
+  .score-card .stt{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:1.5px; color:var(--kraft-dark);}
+  .score-card .stitle{ font-family:'Spectral',serif; font-weight:600; font-size:14px; margin:4px 0 10px;}
+  .bar-track{ height:8px; border-radius:4px; background:var(--paper-2); overflow:hidden;}
+  .bar-fill{ height:100%; border-radius:4px; background:linear-gradient(90deg, var(--kraft), var(--green));}
+  .score-card .pct{ margin-top:8px; font-family:'IBM Plex Mono',monospace; font-size:18px; font-weight:600;}
+
+  .overall-band{
+    display:flex; align-items:center; gap:22px; background:var(--ink); color:var(--paper);
+    border-radius:6px; padding:22px 26px; margin-bottom:28px;
+  }
+  .overall-band .big{ font-family:'Spectral',serif; font-size:42px; font-weight:700;}
+  .overall-band .lab{ font-size:12.5px; letter-spacing:1px; text-transform:uppercase; opacity:0.75;}
+  .overall-band .desc{ font-size:13.5px; opacity:0.9; max-width:44ch;}
+
+  .gap-item{
+    border-left:4px solid var(--seal); background:rgba(156,59,46,0.05); border-radius:0 5px 5px 0;
+    padding:12px 14px; margin-bottom:10px;
+  }
+  .gap-item.partial{ border-left-color:var(--amber); background:rgba(169,122,30,0.06);}
+  .gap-item .tag{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:1px; color:var(--seal);}
+  .gap-item.partial .tag{ color:var(--amber);}
+  .gap-item .glabel{ font-size:14px; font-weight:600; margin:4px 0 3px;}
+  .gap-item .gobs{ font-size:12.5px; color:var(--ink-soft); font-style:italic;}
+  .empty-gaps{ text-align:center; padding:40px 10px; color:var(--ink-soft); font-size:14px;}
+
+  .export-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+
+  footer{ text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:40px; }
+
+  @media print{
+    .masthead .file-code, .stepper, .nav-row, .export-row, .btn, footer{ display:none !important;}
+    body{ background:#fff;}
+    .panel, .hero-card{ box-shadow:none; border:1px solid #999;}
+  }
+</style>
+</head>
+<body>
+<div class="paper-texture"></div>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <span class="eyebrow">Proyecto curricular · Archivística y Gestión de la Información Digital</span>
+      <h1>Diagnóstico de Memoria y Archivo</h1>
+      <div class="proj">Cuestionario interactivo para autoevaluar la organización documental del fondo acumulado, a partir de las cinco herramientas del formato de gestión documental.</div>
+    </div>
+    <div class="file-code">Expediente<b id="file-id">MYA-2026</b></div>
+  </div>
+
+  <div id="app"></div>
+
+  <footer>Los datos se guardan automáticamente en tu sesión. Nada se envía a ningún servidor.</footer>
+</div>
+
+<script>
+/* ============================= DATA MODEL ============================= */
+const CHECKLIST_DIVULGACION = [
+  "Publicaciones (libro, artículo)","Casos de estudio para docencia","Fichas de lecciones aprendidas",
+  "Podcasts / series sonoras","Exposiciones físicas o virtuales","Repositorio digital abierto",
+  "Cursos o talleres","Infografías y materiales multimedia","Redes sociales institucionales"
+];
+
+function compliance(id,label,mode,opts){
+  opts = opts || {};
+  return {type:'compliance', id, label, mode, evidence: !!opts.evidence};
+}
+
+const SECTIONS = [
+{
+  id:'h1', num:'H1', title:'Evolución institucional', subtitle:'Herramienta 1 — Normas, hitos y memoria oral de la dependencia',
+  fields:[
+    {type:'heading', text:'1. Existencia de normas y actos administrativos'},
+    {type:'textarea', id:'h1_normas', q:'¿Conoce normas, acuerdos o actos administrativos (por ejemplo, estatutos, resoluciones, acuerdos de consejo, actas de creación de programas) que documenten la evolución organizacional de su facultad/dependencia?'},
+    {type:'heading', text:'2. Localización y acceso a los actos administrativos'},
+    {type:'textarea', id:'h1_ubicacion', q:'¿Dónde se conservan o pueden consultarse esos actos administrativos o normas?'},
+    {type:'heading', text:'3. Conocimiento sobre cambios en la estructura organizacional'},
+    {type:'textarea', id:'h1_cambios', q:'Según su conocimiento, ¿qué cambios organizacionales relevantes han ocurrido en la facultad/dependencia en las últimas décadas (creación, fusión, cambio de nombre, reasignación de funciones)?'},
+    {type:'heading', text:'4. Personas clave y fuentes orales para reconstrucción histórica'},
+    {type:'textarea', id:'h1_personas', q:'¿Quiénes (nombres o cargos) son las personas que mejor conocen la historia y los cambios de la dependencia y podrían aportar testimonios para reconstruir su evolución institucional?'},
+    {type:'heading', text:'5. Investigaciones y materiales existentes'},
+    {type:'textarea', id:'h1_investigaciones', q:'¿Conoce investigaciones, artículos, memorias institucionales, cronologías o publicaciones que documenten la historia o la evolución de la facultad/dependencia?'},
+    {type:'heading', text:'Registro fotográfico y observaciones'},
+    {type:'textarea', id:'h1_registro', q:'Aspectos relevantes del estado real de la organización documental (describa lo que mostrarían las fotografías del archivo).'},
+    {type:'textarea', id:'h1_obs', q:'Observaciones generales sobre esta herramienta.'},
+  ]
+},
+{
+  id:'h2', num:'H2', title:'Gestión del conocimiento', subtitle:'Herramienta 2 — Diagnóstico de recursos humanos y memoria institucional',
+  fields:[
+    {type:'headerfields'},
+    {type:'heading', text:'Perfil del equipo a cargo del archivo'},
+    compliance('h2_perfil','Perfil', '2', {evidence:true}),
+    compliance('h2_experticia','Experticia', '2', {evidence:true}),
+    compliance('h2_rol','Rol', '2', {evidence:true}),
+    compliance('h2_vinculacion','Tipo de vinculación', '2', {evidence:true}),
+
+    {type:'subheading', text:'1. Experiencia y memoria institucional'},
+    {type:'textarea', id:'h2_evol_doc', q:'Evolución documental: ¿Cómo ha cambiado la forma de producir y conservar documentos en la entidad desde que usted ingresó?'},
+    {type:'textarea', id:'h2_practicas', q:'Prácticas informales: ¿Qué métodos o prácticas informales se han utilizado históricamente para organizar o agrupar documentos en el archivo?'},
+    {type:'textarea', id:'h2_doc_clave', q:'Documentos clave: ¿Qué tipos de documentos considera más representativos para entender la historia y funciones de la Universidad?'},
+
+    {type:'subheading', text:'2. Uso y circulación de la información'},
+    {type:'textarea', id:'h2_acceso', q:'Acceso histórico: ¿Cómo se ha facilitado tradicionalmente el acceso a la información del archivo para estudiantes, docentes o administrativos?'},
+    {type:'textarea', id:'h2_transferencia', q:'Transferencia de conocimiento: ¿En qué momentos los documentos del fondo acumulado han servido para orientar decisiones o proyectos institucionales?'},
+    {type:'textarea', id:'h2_barreras', q:'Barreras de uso: ¿Qué obstáculos ha identificado en el uso de la información archivística (físicos, culturales, tecnológicos)?'},
+
+    {type:'subheading', text:'3. Valor y potencial de los documentos'},
+    {type:'textarea', id:'h2_memoria', q:'Memoria institucional: ¿Qué agrupaciones documentales considera que mejor reflejan la identidad y evolución de la Universidad?'},
+    {type:'textarea', id:'h2_aprendizaje', q:'Aprendizaje organizacional: ¿Qué lecciones o aprendizajes cree que se pueden extraer del fondo acumulado para mejorar la gestión actual?'},
+    {type:'textarea', id:'h2_gestion_con', q:'Gestión del conocimiento: ¿Cómo podrían aprovecharse los documentos del fondo acumulado para generar conocimiento útil en investigación, docencia o administración?'},
+
+    {type:'subheading', text:'4. Proyección y recomendaciones'},
+    {type:'textarea', id:'h2_digitalizacion', q:'Digitalización prioritaria: ¿Qué documentos considera prioritarios para procesos de digitalización y acceso público?'},
+    {type:'textarea', id:'h2_innovacion', q:'Innovación archivística: ¿Qué estrategias innovadoras cree que podrían aplicarse para que el archivo se convierta en un repositorio de conocimiento institucional?'},
+    {type:'textarea', id:'h2_indicadores', q:'Indicadores de valor: ¿Qué criterios propondría para medir el impacto del fondo acumulado en la gestión del conocimiento de la Universidad?'},
+
+    {type:'subheading', text:'5. Uso previo del acervo en investigaciones'},
+    {type:'yesno', id:'h2_uso_previo', q:'¿Se han utilizado los documentos de este fondo en investigaciones académicas o proyectos (tesis, artículos, informes) en los últimos 10 años?'},
+    {type:'textarea', id:'h2_uso_previo_ej', q:'Si respondió Sí, indique hasta 5 ejemplos (tipo de investigación, título o tema, año y autor o dependencia).'},
+
+    {type:'subheading', text:'6. Potencial investigativo del acervo'},
+    {type:'textarea', id:'h2_potencial', q:'¿Qué tipos de investigaciones cree que se podrían desarrollar con este acervo? (marque hasta 3 tipos y describa brevemente una idea concreta)'},
+
+    {type:'subheading', text:'7. Estrategias de divulgación y productos deseados'},
+    {type:'checklist', id:'h2_divulgacion', q:'¿Qué estrategias o productos de divulgación le gustaría que se realizaran con la información del acervo? (marque todas las que apliquen)', options:CHECKLIST_DIVULGACION, other:true},
+
+    {type:'subheading', text:'8. Valor percibido para la universidad, profesores y estudiantes'},
+    {type:'scale', id:'h2_valor', q:'En una escala del 1 al 5, ¿en qué medida considera que la información del acervo beneficia a la universidad, a los profesores y a los estudiantes?', labels:['Nada','Poco','Regular','Mucho','Totalmente']},
+  ]
+},
+{
+  id:'h3', num:'H3', title:'Valoración documental', subtitle:'Herramienta 3 — Aplicación del proceso de valoración',
+  fields:[
+    {type:'headerfields'},
+    {type:'note', text:'Valoración: proceso permanente y continuo que inicia desde la Planificación de los Documentos y por medio del cual se determinan sus Valores Primarios y Secundarios, con el fin de establecer su permanencia en las diferentes fases del archivo y su destino final. (Decreto 1080 de 2015, art. 2.8.2.5.9, literal h).'},
+    compliance('h3_1','¿Tienen identificados los documentos misionales de la entidad?','2',{evidence:true}),
+    compliance('h3_2','¿Realizan selección de los documentos misionales de la entidad?','2',{evidence:true}),
+    compliance('h3_3','¿Están identificados los documentos, desde el momento de la producción, que por su valor son considerados históricos?','2',{evidence:true}),
+    compliance('h3_4','¿Desde los archivos de gestión se valoran los documentos para sus transferencias?','2',{evidence:true}),
+    compliance('h3_5','Descripción de cómo la entidad aplica el proceso de valoración.','2',{evidence:true}),
+    compliance('h3_6','Perfiles encargados de adelantar los procesos de valoración (profesiones, roles, tipo de vinculación).','2',{evidence:true}),
+    compliance('h3_7','Otras condiciones asociadas a la valoración.','2',{evidence:true}),
+    compliance('h3_8','Aplicación del Protocolo de Derechos Humanos.','2',{evidence:true}),
+  ]
+},
+{
+  id:'h4', num:'H4', title:'Aspectos de conservación', subtitle:'Herramienta 4 — Preservación a largo plazo (Acuerdo 001 de 2024)',
+  fields:[
+    {type:'field', kind:'number', id:'h4_depositos', q:'Indique el número total de depósitos de archivo.'},
+
+    {type:'subheading', text:'Condiciones de edificios y locales destinados a archivos'},
+    compliance('h4_terreno_humedad','El terreno se presenta sin riesgos de humedad subterránea o problemas de inundación y ofrece estabilidad.','3'),
+    compliance('h4_terreno_industrias','El terreno se encuentra situado lejos de industrias contaminantes o de posibles riesgos por atentados u objetivos bélicos.','3'),
+    compliance('h4_espacio_suficiente','El espacio ofrece suficiente capacidad para albergar la documentación acumulada y su natural incremento.','3'),
+    compliance('h4_depositos_espacio','Los depósitos presentan el espacio suficiente para albergar la documentación y su natural incremento.','3'),
+    compliance('h4_materiales_resistentes','Los pisos, muros, techos y puertas están construidos con materiales resistentes.','3'),
+    compliance('h4_pinturas_ignifugas','Las pinturas empleadas presentan propiedades ignífugas.','3'),
+    compliance('h4_diseno_manipulacion','El depósito fue diseñado y dimensionado teniendo en cuenta la manipulación, transporte y seguridad de los documentos.','3'),
+    compliance('h4_clima_adecuado','Fue adecuado el depósito climáticamente.','3'),
+    compliance('h4_custodia_control','Las áreas destinadas a custodia cuentan con elementos de control y aislamiento.','3'),
+    compliance('h4_zonas_tecnicas','Las zonas técnicas o de trabajo archivístico, consulta y limpieza se encuentran fuera del área de almacenamiento.','3'),
+    compliance('h4_estanteria_disenada','La estantería está diseñada para almacenar las unidades de conservación usadas por la entidad.','3'),
+    compliance('h4_estanteria_material','La estantería está elaborada en láminas metálicas, con tratamiento anticorrosivo y pintura horneada.','3'),
+    compliance('h4_parales_fijados','Los parales de la estantería se encuentran fijados al piso.','3'),
+    compliance('h4_balda_altura','La balda inferior se encuentra al menos a 10 cm del piso.','3'),
+    compliance('h4_acabados_redondeados','Los acabados del mobiliario son redondeados.','3'),
+    compliance('h4_cerramiento_superior','Se utiliza el cerramiento superior para almacenar documentos u otro material.','3'),
+    compliance('h4_estanteria_muros','Se encuentra la estantería recostada sobre los muros.','3'),
+    compliance('h4_identificacion_visual','Tiene la estantería un sistema de identificación visual.','3'),
+    compliance('h4_oxidacion','Presentan oxidación los elementos de la estantería.','3'),
+    compliance('h4_deformacion','Las bandejas o parales de la estantería se encuentran deformados.','3'),
+    compliance('h4_usa_planotecas','La entidad usa planotecas.','3'),
+    compliance('h4_planotecas_estado','Se encuentran las planotecas en buen estado.','3'),
+    compliance('h4_mantenimiento_planotecas','Se realiza mantenimiento periódico a los sistemas de rodaje de las bandejas de las planotecas.','3'),
+
+    {type:'subheading', text:'Condiciones ambientales'},
+    compliance('h4_mediciones_ambientales','Se han realizado mediciones de condiciones ambientales en los depósitos de archivo.','3'),
+    compliance('h4_equipos_modificacion','Se han instalado materiales o equipos de modificación de condiciones ambientales en los depósitos.','3'),
+    compliance('h4_intercambio_aire','Las ventanas, puertas o celosías permiten el intercambio de aire.','3'),
+    compliance('h4_filtros_vanos','Estos vanos están acondicionados con filtros que impidan la entrada de partículas o contaminantes.','3'),
+    compliance('h4_luminarias','Se utilizan luminarias fluorescentes de baja intensidad.','3'),
+    compliance('h4_luz_solar','Tiene ventanas que permiten la entrada de luz solar al depósito de archivo.','3'),
+
+    {type:'subheading', text:'Mantenimiento'},
+    compliance('h4_limpieza_instalaciones','Se realiza la limpieza de las instalaciones (indique periodicidad, método y materiales en observaciones).','3'),
+    compliance('h4_limpieza_estanteria','Se realiza la limpieza de la estantería (indique periodicidad, método y materiales en observaciones).','3'),
+    compliance('h4_limpieza_unidades','Se realiza la limpieza de las unidades de conservación (indique periodicidad, método y materiales en observaciones).','3'),
+
+    {type:'subheading', text:'Seguridad y emergencias'},
+    compliance('h4_extintores','Ha dispuesto la entidad extintores en el área de archivo.','3'),
+    compliance('h4_extintores_limpios','Los extintores son de agentes limpios.','3'),
+    compliance('h4_extintores_recarga','Los extintores son recargados anualmente.','3'),
+    compliance('h4_alarma_intrusion','Se han instalado sistemas de alarma contra intrusiones.','3'),
+    compliance('h4_alarma_incendio','Se han instalado sistemas de alarma para la detección de incendios.','3'),
+    compliance('h4_alarma_inundacion','Se han instalado sistemas de alarma para la detección de inundaciones.','3'),
+    compliance('h4_senalizacion','Se ha proveído la señalización para identificar equipos de atención de desastres y rutas de evacuación.','3'),
+    compliance('h4_plan_desastres','Se ha elaborado un plan de prevención de desastres y situaciones de riesgo.','3'),
+    compliance('h4_panorama_riesgo','Se ha realizado el levantamiento y valoración del panorama de riesgo en la entidad.','3'),
+  ]
+},
+{
+  id:'h5', num:'H5', title:'Disposición final', subtitle:'Herramienta 5 — Selección, conservación y eliminación de documentos',
+  fields:[
+    {type:'headerfields'},
+    {type:'note', text:'Disposición de documentos: selección de los documentos en cualquier etapa del archivo, con miras a su conservación temporal, permanente o a su eliminación, de acuerdo con las Tablas de Retención o de Valoración Documental. (Decreto 1080 de 2015, art. 2.8.2.5.9, literal f).'},
+    compliance('h5_1','¿Cuenta con procedimientos definidos para la aplicación de la disposición final de los documentos?','2',{evidence:true}),
+    compliance('h5_2','¿Poseen criterios para seleccionar los documentos a eliminar o conservar?','2',{evidence:true}),
+    compliance('h5_3','¿Eliminan documentos con base en la norma?','2',{evidence:true}),
+    compliance('h5_4','¿Digitalizan los documentos antes de ser eliminados?','2',{evidence:true}),
+    compliance('h5_5','¿Digitalizan los documentos considerados históricos para la entidad?','2',{evidence:true}),
+    compliance('h5_6','¿Registran en algún soporte los documentos a eliminar?','2',{evidence:true}),
+    compliance('h5_7','¿Realizan copia de seguridad de los documentos digitalizados?','2',{evidence:true}),
+    compliance('h5_8','¿Publican el listado de los documentos a eliminar para la consulta de los ciudadanos antes de esta práctica?','2',{evidence:true}),
+    compliance('h5_9','¿Utilizan técnicas de eliminación de documentos?','2',{evidence:true}),
+    compliance('h5_10','Procesos de digitalización con fines de disposición final (organización previa, fines probatorios, cadena de custodia y preservación, formato de salida, condiciones técnicas, ppp, OCR).','2',{evidence:true}),
+    compliance('h5_11','Procesos de microfilmación con fines de disposición final (organización previa y de accesibilidad, inventario de microfilm, actas de cadena de custodia y preservación).','2',{evidence:true}),
+    compliance('h5_12','Procesos de eliminación (cumplimiento de TVD, documentos de apoyo, actas de eliminación, inventarios adjuntos, fechas y volúmenes).','2',{evidence:true}),
+    compliance('h5_13','Procesos de selección documental (cumplimiento de TVD, actas de soporte, series documentales, muestra establecida, fechas y volúmenes).','2',{evidence:true}),
+  ]
+}
+];
+
+/* ============================= STATE / STORAGE ============================= */
+let answers = {};
+let currentView = 'intro'; // 'intro' | section id | 'summary'
+const STORAGE_KEY = 'archivo-diagnostico:answers';
+let hasStorage = (typeof window.storage !== 'undefined' && window.storage);
+
+async function loadAnswers(){
+  if(hasStorage){
+    try{
+      const res = await window.storage.get(STORAGE_KEY, false);
+      if(res && res.value){ answers = JSON.parse(res.value); }
+    }catch(e){ /* no saved data yet */ }
+  }
+}
+let saveTimer=null;
+function saveAnswers(){
+  const dot = document.getElementById('save-dot-el');
+  if(dot) dot.style.background = '#B08628';
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    if(hasStorage){
+      try{ await window.storage.set(STORAGE_KEY, JSON.stringify(answers), false); }catch(e){}
+    }
+    if(dot) dot.style.background = '#3F6B4A';
+  }, 350);
+}
+
+function setAns(id, val){ answers[id]=val; saveAnswers(); }
+function getAns(id, fallback){ return answers[id]!==undefined ? answers[id] : (fallback!==undefined?fallback:''); }
+
+/* ============================= HELPERS: FLATTEN FIELDS ============================= */
+function collectFieldIds(section){
+  const ids=[];
+  section.fields.forEach(f=>{
+    if(f.type==='textarea' || f.type==='yesno' || f.type==='scale' || f.type==='checklist') ids.push(f.id);
+    else if(f.type==='compliance') ids.push(f.id);
+    else if(f.type==='field') ids.push(f.id);
+    else if(f.type==='headerfields'){ ids.push('encuestado','encuestador','fecha'); }
+  });
+  return ids;
+}
+function sectionProgress(section){
+  const ids = collectFieldIds(section);
+  if(ids.length===0) return {done:0,total:0};
+  let done=0;
+  ids.forEach(id=>{
+    const key = (id==='encuestado'||id==='encuestador'||id==='fecha') ? section.id+'__'+id : id;
+    const v = answers[key];
+    if(v!==undefined && v!==null && v!=='' && !(Array.isArray(v)&&v.length===0)){
+      if(typeof v==='object' && !Array.isArray(v)){
+        const filled = Object.values(v).some(x=> x!==undefined && x!==null && x!=='');
+        if(filled) done++;
+      } else done++;
+    }
+  });
+  return {done, total: ids.length};
+}
+
+/* ============================= COMPLIANCE SCORING ============================= */
+function complianceFields(section){
+  return section.fields.filter(f=>f.type==='compliance');
+}
+function scoreForSection(section){
+  const items = complianceFields(section);
+  let answered=0, points=0;
+  items.forEach(f=>{
+    const v = answers[f.id];
+    const status = v && v.status;
+    if(status){
+      answered++;
+      if(status==='yes') points+=1;
+      else if(status==='partial') points+=0.5;
+    }
+  });
+  return { answered, totalItems: items.length, pct: answered? Math.round((points/answered)*100) : null };
+}
+
+/* ============================= RENDER: FIELD WIDGETS ============================= */
+function renderHeaderFields(section){
+  const k = id => section.id+'__'+id;
+  return `
+  <div class="header-fields">
+    <div><label>Encuestado</label><input type="text" value="${escapeHtml(getAns(k('encuestado')))}" oninput="setAns('${k('encuestado')}', this.value)" placeholder="Nombre y cargo"></div>
+    <div><label>Encuestador</label><input type="text" value="${escapeHtml(getAns(k('encuestador')))}" oninput="setAns('${k('encuestador')}', this.value)" placeholder="Nombre y cargo"></div>
+    <div><label>Fecha</label><input type="date" value="${escapeHtml(getAns(k('fecha')))}" oninput="setAns('${k('fecha')}', this.value)"></div>
+  </div>`;
+}
+
+function renderTextarea(f){
+  return `<div class="field-block">
+    <div class="q">${escapeHtml(f.q)}</div>
+    <textarea oninput="setAns('${f.id}', this.value)" placeholder="Escriba su respuesta...">${escapeHtml(getAns(f.id))}</textarea>
+  </div>`;
+}
+
+function renderField(f){
+  if(f.kind==='number'){
+    return `<div class="field-block">
+      <div class="q">${escapeHtml(f.q)}</div>
+      <input type="number" min="0" style="max-width:180px" value="${escapeHtml(getAns(f.id))}" oninput="setAns('${f.id}', this.value)" placeholder="0">
+    </div>`;
+  }
+  return '';
+}
+
+function renderCompliance(f, idx){
+  const v = answers[f.id] || {};
+  const status = v.status || '';
+  const labels = f.mode==='3' ? [['yes','Sí'],['no','No'],['partial','Parcial']] : [['yes','Cumple'],['no','No cumple']];
+  const stamps = labels.map(([key,txt])=>{
+    const cls = status===key ? (key==='yes'?'sel-yes':key==='no'?'sel-no':'sel-partial') : '';
+    return `<button type="button" class="stamp ${cls}" onclick="setComplianceStatus('${f.id}','${key}')">${txt}</button>`;
+  }).join('');
+  const evidenceBox = f.evidence ? `
+    <div><label>Evidencia esperada</label><textarea style="min-height:56px" oninput="setComplianceField('${f.id}','evidencia', this.value)" placeholder="¿Qué evidencia lo soporta?">${escapeHtml(v.evidencia||'')}</textarea></div>` : '';
+  return `<div class="compliance-item">
+    <div class="q"><span class="idx">${String(idx).padStart(2,'0')}</span>${escapeHtml(f.label)}</div>
+    <div class="stamp-row">${stamps}</div>
+    <div class="grid-2">
+      ${evidenceBox}
+      <div><label>Observaciones</label><textarea style="min-height:56px" oninput="setComplianceField('${f.id}','observaciones', this.value)" placeholder="Explique o argumente...">${escapeHtml(v.observaciones||'')}</textarea></div>
+    </div>
+  </div>`;
+}
+function setComplianceStatus(id, status){
+  const v = answers[id] || {};
+  v.status = (v.status===status) ? '' : status;
+  answers[id]=v; saveAnswers(); rerender();
+}
+function setComplianceField(id, key, val){
+  const v = answers[id] || {};
+  v[key]=val; answers[id]=v; saveAnswers();
+}
+
+function renderYesNo(f){
+  const v = answers[f.id] || '';
+  return `<div class="field-block">
+    <div class="q">${escapeHtml(f.q)}</div>
+    <div class="stamp-row">
+      <button type="button" class="stamp ${v==='si'?'sel-yes':''}" onclick="setYesNo('${f.id}','si')">Sí</button>
+      <button type="button" class="stamp ${v==='no'?'sel-no':''}" onclick="setYesNo('${f.id}','no')">No</button>
+    </div>
+  </div>`;
+}
+function setYesNo(id,val){ const v=answers[id]===val?'':val; answers[id]=v; saveAnswers(); rerender(); }
+
+function renderChecklist(f){
+  const v = answers[f.id] || {items:[], other:''};
+  const opts = f.options.map(opt=>{
+    const checked = (v.items||[]).includes(opt) ? 'checked' : '';
+    return `<label class="chk-opt"><input type="checkbox" ${checked} onchange="toggleChecklist('${f.id}','${escapeAttr(opt)}')"> ${escapeHtml(opt)}</label>`;
+  }).join('');
+  return `<div class="field-block">
+    <div class="q">${escapeHtml(f.q)}</div>
+    <div class="checklist-opts">${opts}</div>
+    ${f.other? `<div><label>Otro (especifique)</label><input type="text" value="${escapeHtml(v.other||'')}" oninput="setChecklistOther('${f.id}', this.value)"></div>` : ''}
+  </div>`;
+}
+function toggleChecklist(id, opt){
+  const v = answers[id] || {items:[], other:''};
+  v.items = v.items || [];
+  const i = v.items.indexOf(opt);
+  if(i>=0) v.items.splice(i,1); else v.items.push(opt);
+  answers[id]=v; saveAnswers(); rerender();
+}
+function setChecklistOther(id, val){
+  const v = answers[id] || {items:[], other:''};
+  v.other = val; answers[id]=v; saveAnswers();
+}
+
+function renderScale(f){
+  const v = answers[f.id] || null;
+  const btns = [1,2,3,4,5].map(n=>`<button type="button" class="scale-btn ${v==n?'on':''}" onclick="setScale('${f.id}',${n})">${n}</button>`).join('');
+  return `<div class="field-block">
+    <div class="q">${escapeHtml(f.q)}</div>
+    <div class="scale-row">${btns}</div>
+    <div class="scale-labels"><span>${f.labels[0]}</span><span>${f.labels[4]}</span></div>
+  </div>`;
+}
+function setScale(id, n){ answers[id] = (answers[id]==n)? null : n; saveAnswers(); rerender(); }
+
+/* ============================= RENDER: SECTION PANEL ============================= */
+function renderSectionFields(section){
+  let complianceIdx=0;
+  return section.fields.map(f=>{
+    if(f.type==='heading') return `<div class="subheading" style="border-top:none;padding-top:0;">${escapeHtml(f.text)}</div>`;
+    if(f.type==='subheading') return `<div class="subheading">${escapeHtml(f.text)}</div>`;
+    if(f.type==='note') return `<div class="field-block hint" style="background:rgba(169,116,61,0.08); border-radius:5px; padding:12px 14px;">${escapeHtml(f.text)}</div>`;
+    if(f.type==='headerfields') return renderHeaderFields(section);
+    if(f.type==='textarea') return renderTextarea(f);
+    if(f.type==='field') return renderField(f);
+    if(f.type==='compliance'){ complianceIdx++; return renderCompliance(f, complianceIdx); }
+    if(f.type==='yesno') return renderYesNo(f);
+    if(f.type==='checklist') return renderChecklist(f);
+    if(f.type==='scale') return renderScale(f);
+    return '';
+  }).join('');
+}
+
+function renderStepper(){
+  return `<div class="stepper">
+    ${SECTIONS.map(s=>{
+      const p = sectionProgress(s);
+      const pct = p.total? Math.round((p.done/p.total)*100) : 0;
+      const active = currentView===s.id ? 'active' : '';
+      const done = pct===100 ? 'done' : '';
+      return `<div class="step-tab ${active} ${done}" onclick="goTo('${s.id}')">
+        <div class="tnum">${s.num}</div>
+        <div class="ttitle">${s.title}</div>
+        <div class="tprog">${p.done}/${p.total} respondidas</div>
+      </div>`;
+    }).join('')}
+    <div class="step-tab summary-tab ${currentView==='summary'?'active':''}" onclick="goTo('summary')">
+      <div class="tnum">·</div>
+      <div class="ttitle">Resumen</div>
+      <div class="tprog">Ver hallazgos</div>
+    </div>
+  </div>`;
+}
+
+function renderIntro(){
+  return `<div class="hero-card">
+    <span class="eyebrow" style="color:var(--kraft-dark)">Antes de empezar</span>
+    <h2 style="font-size:24px;margin-top:6px;">Un recorrido de 5 herramientas por el fondo acumulado</h2>
+    <p>Este cuestionario traduce el formato de gestión documental "Memoria y Archivo" en un recorrido guiado. Responda cada herramienta a su ritmo — sus respuestas se guardan automáticamente — y al final obtendrá un resumen con el porcentaje de cumplimiento y los hallazgos que requieren atención prioritaria.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="n">5</div><div class="l">Herramientas</div></div>
+      <div class="stat"><div class="n">~70</div><div class="l">Preguntas</div></div>
+      <div class="stat"><div class="n">1</div><div class="l">Resumen final</div></div>
+    </div>
+    <ul class="tool-list">
+      ${SECTIONS.map(s=>`<li><b>${s.num}</b>${s.title}</li>`).join('')}
+    </ul>
+    <button class="btn btn-primary" onclick="goTo('${SECTIONS[0].id}')">Comenzar diagnóstico →</button>
+  </div>`;
+}
+
+function renderSection(section){
+  const idx = SECTIONS.findIndex(s=>s.id===section.id);
+  const prev = SECTIONS[idx-1];
+  const next = SECTIONS[idx+1];
+  return `
+    ${renderStepper()}
+    <div class="panel">
+      <div class="panel-head">
+        <div class="k">${section.num} · Herramienta ${idx+1} de ${SECTIONS.length}</div>
+        <h2>${escapeHtml(section.title)}</h2>
+        <p>${escapeHtml(section.subtitle)}</p>
+      </div>
+      ${renderSectionFields(section)}
+      <div class="nav-row">
+        <div>
+          ${prev? `<button class="btn btn-ghost btn-small" onclick="goTo('${prev.id}')">← ${prev.num}</button>` : `<button class="btn btn-ghost btn-small" onclick="goTo('intro')">← Inicio</button>`}
+        </div>
+        <div class="save-note"><span class="save-dot" id="save-dot-el"></span> Guardado automático</div>
+        <div>
+          ${next? `<button class="btn btn-primary btn-small" onclick="goTo('${next.id}')">${next.num} →</button>` : `<button class="btn btn-primary btn-small" onclick="goTo('summary')">Ver resumen →</button>`}
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ============================= RENDER: SUMMARY ============================= */
+function renderSummary(){
+  const scores = SECTIONS.map(s=>({section:s, score:scoreForSection(s)}));
+  const validScores = scores.filter(x=>x.score.pct!==null);
+  const overall = validScores.length ? Math.round(validScores.reduce((a,x)=>a+x.score.pct,0)/validScores.length) : null;
+
+  let band='Diagnóstico inicial', desc='Aún hay pocas respuestas registradas. Complete más herramientas para obtener un panorama confiable.';
+  if(overall!==null){
+    if(overall>=80){ band='Gestión consolidada'; desc='La mayoría de criterios evaluados se cumplen. Enfoque los esfuerzos en cerrar los últimos vacíos puntuales.'; }
+    else if(overall>=50){ band='Gestión en desarrollo'; desc='Existen avances importantes, pero varios criterios requieren intervención para asegurar la conservación y el acceso al fondo.'; }
+    else { band='Gestión incipiente'; desc='La mayoría de criterios evaluados no se cumplen todavía. Priorice un plan de acción sobre los hallazgos listados abajo.'; }
+  }
+
+  const gaps = [];
+  SECTIONS.forEach(s=>{
+    complianceFields(s).forEach(f=>{
+      const v = answers[f.id];
+      if(v && (v.status==='no' || v.status==='partial')){
+        gaps.push({section:s, label:f.label, status:v.status, obs: v.observaciones||v.evidencia||''});
+      }
+    });
+  });
+  gaps.sort((a,b)=> (a.status==='no'?0:1) - (b.status==='no'?0:1));
+
+  return `
+    ${renderStepper()}
+    <div class="panel">
+      <div class="panel-head">
+        <div class="k">Resumen del diagnóstico</div>
+        <h2>Plan de acción sugerido</h2>
+        <p>Cálculo basado en las herramientas de tipo Cumple/No Cumple y Sí/No/Parcial (H2 a H5). Las respuestas abiertas de H1 y H2 alimentan el contexto cualitativo del informe.</p>
+      </div>
+
+      <div class="overall-band">
+        <div class="big">${overall!==null? overall+'%':'—'}</div>
+        <div>
+          <div class="lab">${band}</div>
+          <div class="desc">${desc}</div>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        ${scores.map(x=>{
+          const pct = x.score.pct;
+          return `<div class="score-card">
+            <div class="stt">${x.section.num}</div>
+            <div class="stitle">${x.section.title}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct||0}%"></div></div>
+            <div class="pct">${pct!==null? pct+'%' : 'Sin datos'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+
+      <h3 style="font-size:17px;margin-bottom:14px;">Hallazgos que requieren atención (${gaps.length})</h3>
+      ${gaps.length===0 ? `<div class="empty-gaps">Aún no hay criterios marcados como "No" o "Parcial". A medida que complete el cuestionario, los hallazgos priorizados aparecerán aquí.</div>` :
+        gaps.map(g=>`<div class="gap-item ${g.status==='partial'?'partial':''}">
+          <div class="tag">${g.section.num} · ${g.status==='no'?'No cumple':'Parcial'}</div>
+          <div class="glabel">${escapeHtml(g.label)}</div>
+          ${g.obs? `<div class="gobs">"${escapeHtml(g.obs)}"</div>` : ''}
+        </div>`).join('')
+      }
+
+      <div class="export-row">
+        <button class="btn btn-primary" onclick="window.print()">Imprimir / Guardar como PDF</button>
+        <button class="btn btn-ghost" onclick="exportJSON()">Exportar respuestas (JSON)</button>
+        <button class="btn btn-danger" onclick="resetAll()">Reiniciar diagnóstico</button>
+      </div>
+    </div>`;
+}
+
+function exportJSON(){
+  const blob = new Blob([JSON.stringify(answers,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'diagnostico-memoria-y-archivo.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+async function resetAll(){
+  if(!confirm('¿Seguro que desea borrar todas las respuestas registradas? Esta acción no se puede deshacer.')) return;
+  answers = {};
+  if(hasStorage){ try{ await window.storage.delete(STORAGE_KEY, false); }catch(e){} }
+  goTo('intro');
+}
+
+/* ============================= UTIL ============================= */
+function escapeHtml(str){
+  if(str===undefined||str===null) return '';
+  return String(str).replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+function escapeAttr(str){ return escapeHtml(str).replace(/'/g,"\\'"); }
+
+/* ============================= ROUTING / RENDER LOOP ============================= */
+function goTo(view){ currentView = view; window.scrollTo({top:0, behavior:'smooth'}); rerender(); }
+function rerender(){
+  const app = document.getElementById('app');
+  if(currentView==='intro') app.innerHTML = renderIntro();
+  else if(currentView==='summary') app.innerHTML = renderSummary();
+  else {
+    const section = SECTIONS.find(s=>s.id===currentView);
+    app.innerHTML = section ? renderSection(section) : renderIntro();
+  }
+}
+
+(async function init(){
+  await loadAnswers();
+  document.getElementById('file-id').textContent = 'MYA-' + new Date().getFullYear();
+  rerender();
+})();
+</script>
+</body>
+</html>
